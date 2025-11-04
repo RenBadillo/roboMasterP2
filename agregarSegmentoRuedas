@@ -1,0 +1,47 @@
+function [w1_out, w2_out, w3_out, w4_out] = agregarSegmentoRuedas(dir_deg, dur_s, escala, w1_in, w2_in, w3_in, w4_in, fs)
+% AGREGARSEGMENTORUEDAS
+% Genera un bloque de velocidades de 4 ruedas para un movimiento
+% omnidireccional y lo concatena al historial anterior.
+%
+% dir_deg : dirección de movimiento EN GRADOS (0 = +x)
+% dur_s   : duración de ese segmento en segundos
+% escala  : factor para amplificar la velocidad (similar a tu "mult")
+% w?_in   : historial anterior de cada rueda
+% fs      : frecuencia de muestreo [Hz], por defecto 200
+%
+% w?_out  : historial actualizado
+
+    if nargin < 8
+        fs = 200;  % mismo que tu práctica
+    end
+
+    % velocidad lineal base (puedes cambiarla)
+    v_lin = 1.0;
+
+   
+    theta_rad = deg2rad(mod(dir_deg, 360));
+
+    vx = v_lin * cos(theta_rad);
+    vy = v_lin * sin(theta_rad);
+    
+    w1_seg = 100 * (vx - vy) * escala;
+    w2_seg = 100 * (vx + vy) * escala;
+    w3_seg = 100 * (vx + vy) * escala;
+    w4_seg = 100 * (vx - vy) * escala;
+
+    nSamples = round(dur_s * fs);
+
+    bloque1 = repmat(w1_seg, 1, nSamples);
+    bloque2 = repmat(w2_seg, 1, nSamples);
+    bloque3 = repmat(w3_seg, 1, nSamples);
+    bloque4 = repmat(w4_seg, 1, nSamples);
+
+  
+    pausaSamples = round(0.5 * fs);     % 0.5 s de pausa
+    pausa = zeros(1, pausaSamples);
+
+    w1_out = [w1_in, bloque1, pausa];
+    w2_out = [w2_in, bloque2, pausa];
+    w3_out = [w3_in, bloque3, pausa];
+    w4_out = [w4_in, bloque4, pausa];
+end
